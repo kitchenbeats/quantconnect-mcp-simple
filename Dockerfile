@@ -1,16 +1,27 @@
+# Use a slim Python base image
 FROM python:3.11-slim
 
+# Set working directory
 WORKDIR /app
 
-# Copy and install requirements
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# Install uv
+RUN pip install uv
 
-# Copy application
-COPY app.py .
+# Copy dependency files
+COPY pyproject.toml .
 
-# Expose port
-EXPOSE 8080
+# Generate uv.lock during the build
+RUN uv lock
 
-# Run the FastMCP server
-CMD ["python", "app.py"]
+# Install dependencies with uv
+RUN uv sync --frozen
+
+# Copy source code
+COPY src/ src/
+
+# Set environment for HTTP transport
+ENV MCP_TRANSPORT=streamable-http
+ENV PORT=8080
+
+# Run the server
+CMD ["uv", "run", "src/main.py"]
