@@ -18,10 +18,10 @@ RUN uv sync --frozen
 
 # Copy source code
 COPY src/ src/
-COPY mcp_sse_bridge.py .
+COPY sse_main.py .
 
-# Install FastAPI and SSE support for the bridge
-RUN pip install fastapi uvicorn sse-starlette
+# Install MCP SDK with SSE support
+RUN pip install mcp starlette uvicorn
 
-# Run the MCP SSE bridge
-CMD ["python", "mcp_sse_bridge.py"]
+# Run the MCP server with SSE transport
+CMD ["python", "sse_main.py"]
