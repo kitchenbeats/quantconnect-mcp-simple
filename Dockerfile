@@ -18,10 +18,10 @@ RUN uv sync --frozen
 
 # Copy source code
 COPY src/ src/
-COPY http_server.py .
+COPY proxy_server.py .
 
-# Install additional HTTP transport dependencies
-RUN uv pip install starlette uvicorn
+# Install FastMCP and dependencies
+RUN uv pip install fastmcp starlette uvicorn
 
-# Run the MCP server with HTTP transport using uv environment
-CMD ["uv", "run", "python", "http_server.py"]
+# Run the proxy server that bridges stdio to HTTP
+CMD ["uv", "run", "python", "proxy_server.py"]

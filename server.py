@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-QuantConnect MCP Server with HTTP Transport
-Using FastMCP 2.11.0+ with modern HTTP transport
+QuantConnect MCP Server - Production Ready
+Using FastMCP 2.11.0+ with best practices for remote deployment
 """
 
 import os
@@ -28,10 +28,21 @@ from tools.lean_versions import register_lean_version_tools
 from tools.ai import register_ai_tools
 from tools.mcp_server_version import register_mcp_server_version_tools
 
-# Initialize the FastMCP server with explicit host for SSE
-# Setting host="0.0.0.0" allows external connections
-port = int(os.getenv("PORT", 8080))
-mcp = FastMCP('quantconnect')
+# Initialize the FastMCP server
+mcp = FastMCP(
+    "quantconnect-mcp",
+    description="QuantConnect algorithmic trading MCP server with 60+ tools"
+)
+
+# Set QuantConnect credentials from environment
+@mcp.startup
+async def setup_credentials():
+    """Initialize QuantConnect credentials on server startup"""
+    os.environ["QUANTCONNECT_USER_ID"] = os.getenv("QUANTCONNECT_USER_ID", "")
+    os.environ["QUANTCONNECT_TOKEN"] = os.getenv("QUANTCONNECT_TOKEN", "")
+    os.environ["QUANTCONNECT_ORGANIZATION_ID"] = os.getenv("QUANTCONNECT_ORGANIZATION_ID", "")
+    print(f"✅ QuantConnect MCP Server initialized")
+    print(f"   User ID: {os.getenv('QUANTCONNECT_USER_ID', 'Not set')}")
 
 # Register all the tools
 registration_functions = [
@@ -54,7 +65,21 @@ registration_functions = [
 for f in registration_functions:
     f(mcp)
 
+# Export the ASGI app for deployment
+app = mcp.http_app()
+
 if __name__ == "__main__":
-    # Run with HTTP transport (recommended for production)
-    # The server will be available at /mcp endpoint
-    mcp.run(transport="http")
+    # For direct execution, run with HTTP transport
+    # In production, use the ASGI app with uvicorn
+    port = int(os.getenv("PORT", 8080))
+    host = os.getenv("HOST", "0.0.0.0")
+    
+    print(f"🚀 Starting QuantConnect MCP Server on {host}:{port}")
+    print(f"📍 MCP endpoint will be available at http://{host}:{port}/mcp")
+    
+    # Run with HTTP transport for production
+    mcp.run(
+        transport="http",
+        host=host,
+        port=port
+    )
