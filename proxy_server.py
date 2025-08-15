@@ -20,8 +20,7 @@ os.environ["QUANTCONNECT_ORGANIZATION_ID"] = os.getenv("QUANTCONNECT_ORGANIZATIO
 proxy = FastMCP.as_proxy(
     ProxyClient(
         # Command to run the original MCP server with stdio transport
-        ["uv", "run", "python", "src/main.py"],
-        cwd="/app"
+        ["uv", "run", "python", "/app/src/main.py"]
     ),
     name="quantconnect-mcp-proxy",
     description="QuantConnect MCP Server - HTTP Proxy for remote access"
