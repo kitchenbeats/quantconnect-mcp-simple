@@ -1,16 +1,15 @@
 """
-QuantConnect MCP Server with HTTP transport
+QuantConnect MCP Server with SSE transport
 Using FastMCP for proper protocol handling
 """
 
 import os
 from fastmcp import FastMCP
-from fastmcp.server import HTTPServer
 import httpx
 from datetime import datetime
 
 # Initialize FastMCP
-mcp = FastMCP("quantconnect-mcp", dependencies=["httpx"])
+mcp = FastMCP("quantconnect-mcp")
 
 # QuantConnect API configuration
 QUANTCONNECT_USER_ID = os.getenv("QUANTCONNECT_USER_ID")
@@ -147,10 +146,7 @@ async def health_check() -> dict:
             "user_id": QUANTCONNECT_USER_ID
         }
 
-# Create HTTP server
-app = HTTPServer(mcp).create_app()
-
 if __name__ == "__main__":
-    import uvicorn
+    # Run with SSE transport for HTTP access
     port = int(os.getenv("PORT", 8080))
-    uvicorn.run(app, host="0.0.0.0", port=port)
+    mcp.run(transport="sse", host="0.0.0.0", port=port)
