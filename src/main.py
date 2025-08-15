@@ -19,9 +19,9 @@ from tools.ai import register_ai_tools
 from tools.mcp_server_version import register_mcp_server_version_tools
 
 transport = os.getenv('MCP_TRANSPORT', 'stdio')
-port = int(os.getenv('PORT', '8080'))
 
 # Initialize the FastMCP server.
+# Port is set via environment variable that uvicorn reads
 mcp = FastMCP('quantconnect', host="0.0.0.0")
 
 # Register all the tools.
@@ -45,5 +45,6 @@ for f in registration_functions:
     f(mcp)
 
 if __name__ == "__main__":
-    # Run the server with the correct port.
-    mcp.run(transport=transport, port=port)
+    # Run the server.
+    port = int(os.getenv('PORT', '8080'))
+    mcp.run(transport=transport, host="0.0.0.0", port=port)

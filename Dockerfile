@@ -20,7 +20,7 @@ RUN uv sync --frozen
 COPY src/ src/
 
 # Set environment for HTTP transport
-ENV MCP_TRANSPORT=streamable-http
+ENV MCP_TRANSPORT=http
 ENV PORT=8080
 
 # Expose the port
