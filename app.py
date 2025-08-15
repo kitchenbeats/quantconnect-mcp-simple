@@ -1,5 +1,5 @@
 """
-QuantConnect MCP Server with SSE transport
+QuantConnect MCP Server with HTTP transport
 Using FastMCP for proper protocol handling
 """
 
@@ -147,6 +147,6 @@ async def health_check() -> dict:
         }
 
 if __name__ == "__main__":
-    # Run with SSE transport for HTTP access
+    # Run with streamable-http transport (the new HTTP transport)
     port = int(os.getenv("PORT", 8080))
-    mcp.run(transport="sse", host="0.0.0.0", port=port)
+    mcp.run(transport="streamable-http", host="0.0.0.0", port=port)
