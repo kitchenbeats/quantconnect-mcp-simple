@@ -18,10 +18,10 @@ RUN uv sync --frozen
 
 # Copy source code
 COPY src/ src/
-COPY http_main.py .
+COPY sse_server.py .
 
-# Install additional HTTP transport dependencies not in pyproject.toml
+# Install additional SSE transport dependencies not in pyproject.toml
 RUN uv pip install starlette uvicorn
 
-# Run the MCP server with HTTP transport using uv environment
-CMD ["uv", "run", "python", "http_main.py"]
+# Run the MCP server with SSE transport using uv environment
+CMD ["uv", "run", "python", "sse_server.py"]
