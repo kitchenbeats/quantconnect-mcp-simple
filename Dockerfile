@@ -23,5 +23,8 @@ COPY src/ src/
 ENV MCP_TRANSPORT=streamable-http
 ENV PORT=8080
 
+# Expose the port
+EXPOSE 8080
+
 # Run the server
 CMD ["uv", "run", "src/main.py"]
