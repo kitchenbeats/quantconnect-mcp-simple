@@ -9,11 +9,14 @@ from pydantic_core import to_jsonable_python
 
 BASE_URL = 'https://www.quantconnect.com/api/v2'
 
-# Load credentials from environment variables.
-USER_ID = os.getenv('QUANTCONNECT_USER_ID')
-API_TOKEN = os.getenv('QUANTCONNECT_API_TOKEN')
-
 def get_headers():
+    # Load credentials from environment variables at runtime (not import time!)
+    USER_ID = os.getenv('QUANTCONNECT_USER_ID')
+    API_TOKEN = os.getenv('QUANTCONNECT_API_TOKEN')
+    
+    if not USER_ID or not API_TOKEN:
+        raise ValueError(f"QuantConnect credentials missing - USER_ID: {'✅' if USER_ID else '❌'}, API_TOKEN: {'✅' if API_TOKEN else '❌'}")
+    
     # Get timestamp
     timestamp = f'{int(time())}'
     time_stamped_token = f'{API_TOKEN}:{timestamp}'.encode('utf-8')
