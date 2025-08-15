@@ -19,6 +19,7 @@ from tools.ai import register_ai_tools
 from tools.mcp_server_version import register_mcp_server_version_tools
 
 transport = os.getenv('MCP_TRANSPORT', 'stdio')
+port = int(os.getenv('PORT', '8080'))
 
 # Initialize the FastMCP server.
 mcp = FastMCP('quantconnect', host="0.0.0.0")
@@ -44,5 +45,5 @@ for f in registration_functions:
     f(mcp)
 
 if __name__ == "__main__":
-    # Run the server.
-    mcp.run(transport=transport)
+    # Run the server with the correct port.
+    mcp.run(transport=transport, port=port)
