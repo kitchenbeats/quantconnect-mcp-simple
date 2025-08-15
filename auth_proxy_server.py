@@ -165,9 +165,7 @@ def create_authenticated_proxy():
     
     # Create the proxy server
     proxy = FastMCP.as_proxy(
-        ProxyClient("src/main.py"),  # Path to the backend server script
-        name="quantconnect-mcp-auth",
-        description="QuantConnect MCP Server with JWT Authentication"
+        ProxyClient("src/main.py")  # Path to the backend server script
     )
     
     # Add the authentication middleware

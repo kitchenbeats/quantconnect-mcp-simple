@@ -18,9 +18,7 @@ os.environ["QUANTCONNECT_ORGANIZATION_ID"] = os.getenv("QUANTCONNECT_ORGANIZATIO
 # Create a proxy server that runs the main MCP server
 # This provides session isolation and transport bridging
 proxy = FastMCP.as_proxy(
-    ProxyClient("src/main.py"),  # Path to the backend server script
-    name="quantconnect-mcp-proxy",
-    description="QuantConnect MCP Server - HTTP Proxy for remote access"
+    ProxyClient("src/main.py")  # Path to the backend server script
 )
 
 # Export the ASGI app for deployment
