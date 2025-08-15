@@ -1,5 +1,5 @@
 import sys, os
-from mcp.server.fastmcp import FastMCP
+from fastmcp import FastMCP
 
 # Set the path to ensure we can import the src.__init__.py file.
 sys.path.append(os.getcwd())
@@ -20,8 +20,8 @@ from tools.mcp_server_version import register_mcp_server_version_tools
 
 transport = os.getenv('MCP_TRANSPORT', 'stdio')
 
-# Initialize the FastMCP server with host.
-mcp = FastMCP('quantconnect', host="0.0.0.0")
+# Initialize the FastMCP server.
+mcp = FastMCP('quantconnect')
 
 # Register all the tools.
 registration_functions = [
@@ -44,6 +44,9 @@ for f in registration_functions:
     f(mcp)
 
 if __name__ == "__main__":
-    # Run the server.
-    port = int(os.getenv('PORT', '8080'))
-    mcp.run(transport=transport, port=port)
+    # Run the server with HTTP transport as per FastMCP 2.11.3 docs
+    if transport == "http":
+        port = int(os.getenv('PORT', '8080'))
+        mcp.run(transport="http", host="0.0.0.0", port=port, path="/mcp")
+    else:
+        mcp.run(transport=transport)
