@@ -2,7 +2,7 @@ FROM python:3.11-slim
 
 WORKDIR /app
 
-# Copy requirements and install
+# Copy and install requirements
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
@@ -12,5 +12,5 @@ COPY app.py .
 # Expose port
 EXPOSE 8080
 
-# Run the application
+# Run the FastMCP server
 CMD ["python", "app.py"]
