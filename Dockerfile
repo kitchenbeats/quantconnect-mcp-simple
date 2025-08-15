@@ -18,9 +18,10 @@ RUN uv sync --frozen
 
 # Copy source code
 COPY src/ src/
+COPY sse_server.py .
 
-# Install FastAPI and SSE support
+# Install FastAPI and SSE support for the bridge
 RUN pip install fastapi uvicorn sse-starlette
 
-# Run the HTTP server
-CMD ["python", "src/http_server.py"]
+# Run the SSE bridge server
+CMD ["python", "sse_server.py"]
