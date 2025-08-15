@@ -23,5 +23,5 @@ COPY sse_main.py .
 # Install additional SSE dependencies not in pyproject.toml
 RUN uv pip install starlette uvicorn
 
-# Run the MCP server with SSE transport
-CMD ["python", "sse_main.py"]
+# Run the MCP server with SSE transport using uv environment
+CMD ["uv", "run", "python", "sse_main.py"]
