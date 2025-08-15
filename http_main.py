@@ -15,6 +15,6 @@ sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'src'))
 from main import mcp
 
 if __name__ == "__main__":
-    # Run with HTTP transport - the modern, recommended approach
-    # FastMCP will handle the port from PORT environment variable
-    mcp.run(transport="http")
+    # Run with SSE transport for remote access
+    # FastMCP only supports "stdio" and "sse" transports
+    mcp.run(transport="sse")
