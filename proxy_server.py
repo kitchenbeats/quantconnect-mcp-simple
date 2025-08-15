@@ -12,7 +12,7 @@ from fastmcp.server.proxy import ProxyClient
 
 # Set environment variables for QuantConnect
 os.environ["QUANTCONNECT_USER_ID"] = os.getenv("QUANTCONNECT_USER_ID", "")
-os.environ["QUANTCONNECT_TOKEN"] = os.getenv("QUANTCONNECT_TOKEN", "")
+os.environ["QUANTCONNECT_API_TOKEN"] = os.getenv("QUANTCONNECT_API_TOKEN", "")
 os.environ["QUANTCONNECT_ORGANIZATION_ID"] = os.getenv("QUANTCONNECT_ORGANIZATION_ID", "")
 
 # Create a proxy server that runs the main MCP server

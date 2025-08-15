@@ -55,7 +55,7 @@ class JWTAuthMiddleware(Middleware):
             if "qc_credentials" in payload:
                 qc = payload["qc_credentials"]
                 os.environ["QUANTCONNECT_USER_ID"] = str(qc.get("user_id", ""))
-                os.environ["QUANTCONNECT_TOKEN"] = qc.get("api_token", "")
+                os.environ["QUANTCONNECT_API_TOKEN"] = qc.get("api_token", "")
                 os.environ["QUANTCONNECT_ORGANIZATION_ID"] = str(qc.get("organization_id", ""))
             
             return payload
