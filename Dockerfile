@@ -20,8 +20,8 @@ RUN uv sync --frozen
 COPY src/ src/
 COPY sse_main.py .
 
-# Install MCP SDK with SSE support
-RUN pip install mcp starlette uvicorn
+# Install additional SSE dependencies not in pyproject.toml
+RUN uv pip install starlette uvicorn
 
 # Run the MCP server with SSE transport
 CMD ["python", "sse_main.py"]
