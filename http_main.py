@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-QuantConnect MCP Server with SSE Transport
-Simply runs the main FastMCP server with SSE transport
+QuantConnect MCP Server with HTTP Transport
+Uses modern HTTP (Streamable HTTP) transport for better compatibility
 """
 
 import os
@@ -15,6 +15,7 @@ sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'src'))
 from main import mcp
 
 if __name__ == "__main__":
-    # Run with SSE transport on the configured port
+    # Run with HTTP transport on the configured port
+    # HTTP transport is recommended over SSE for new deployments
     port = int(os.getenv("PORT", 8080))
-    mcp.run(transport="sse", port=port)
+    mcp.run(transport="http", host="0.0.0.0", port=port)
