@@ -1,6 +1,11 @@
 import sys, os
 from mcp.server.fastmcp import FastMCP
 
+# Debug credentials
+print(f"📋 Main Server Credentials Check:", file=sys.stderr)
+print(f"   QUANTCONNECT_USER_ID: {os.getenv('QUANTCONNECT_USER_ID', 'NOT SET')}", file=sys.stderr)
+print(f"   QUANTCONNECT_API_TOKEN: {'SET' if os.getenv('QUANTCONNECT_API_TOKEN') else 'NOT SET'}", file=sys.stderr)
+
 # Set the path to ensure we can import the src.__init__.py file.
 sys.path.append(os.getcwd())
 from tools.account import register_account_tools
