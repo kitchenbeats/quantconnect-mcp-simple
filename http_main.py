@@ -11,11 +11,12 @@ import sys
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'src'))
 
+# Set the PORT environment variable for FastMCP to use
+os.environ["PORT"] = os.getenv("PORT", "8080")
+
 # Import the already configured MCP server from main.py
 from main import mcp
 
 if __name__ == "__main__":
-    # Run with HTTP transport on the configured port
-    # HTTP transport is recommended over SSE for new deployments
-    port = int(os.getenv("PORT", 8080))
-    mcp.run(transport="http", host="0.0.0.0", port=port)
+    # Run with SSE transport for remote access
+    mcp.run(transport="sse")
