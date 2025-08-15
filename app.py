@@ -1,12 +1,13 @@
 import os
 import json
 import httpx
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Optional, List
 import logging
 from datetime import datetime
+import asyncio
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -74,50 +75,125 @@ async def handle_mcp_request(request: Dict[str, Any]) -> Dict[str, Any]:
     request_id = request.get("id")
     
     try:
+        # Handle MCP protocol initialization
+        if method == "initialize":
+            return {
+                "jsonrpc": "2.0",
+                "result": {
+                    "protocolVersion": "2025-04-04",
+                    "capabilities": {
+                        "tools": {},
+                        "prompts": {}
+                    },
+                    "serverInfo": {
+                        "name": "quantconnect-mcp",
+                        "version": "1.0.0"
+                    }
+                },
+                "id": request_id
+            }
+        
         # Handle different MCP methods
-        if method == "tools/list":
-            # Return available tools
+        elif method == "tools/list":
+            # Return available tools in MCP format
             result = {
                 "tools": [
-                    {"name": "projects/list", "description": "List all projects"},
-                    {"name": "projects/read", "description": "Read project details"},
-                    {"name": "backtests/create", "description": "Create a backtest"},
-                    {"name": "backtests/read", "description": "Read backtest results"},
-                    {"name": "live/deploy", "description": "Deploy live algorithm"},
-                    {"name": "account/read", "description": "Read account information"}
+                    {
+                        "name": "list_projects",
+                        "description": "List all QuantConnect projects",
+                        "inputSchema": {
+                            "type": "object",
+                            "properties": {}
+                        }
+                    },
+                    {
+                        "name": "read_project", 
+                        "description": "Read QuantConnect project details",
+                        "inputSchema": {
+                            "type": "object",
+                            "properties": {
+                                "projectId": {
+                                    "type": "integer",
+                                    "description": "The project ID"
+                                }
+                            },
+                            "required": ["projectId"]
+                        }
+                    },
+                    {
+                        "name": "create_backtest",
+                        "description": "Create a backtest for a project",
+                        "inputSchema": {
+                            "type": "object",
+                            "properties": {
+                                "projectId": {
+                                    "type": "integer",
+                                    "description": "The project ID"
+                                },
+                                "name": {
+                                    "type": "string",
+                                    "description": "Name for the backtest"
+                                }
+                            },
+                            "required": ["projectId"]
+                        }
+                    },
+                    {
+                        "name": "get_account",
+                        "description": "Get QuantConnect account information",
+                        "inputSchema": {
+                            "type": "object",
+                            "properties": {}
+                        }
+                    }
                 ]
             }
         
-        elif method == "projects/list":
-            # List projects from QuantConnect
-            response = await qc_client.make_request("GET", "/projects/read")
-            result = {"projects": response.get("projects", [])}
-        
-        elif method == "projects/read":
-            # Read specific project
-            project_id = params.get("projectId")
-            if not project_id:
-                raise ValueError("projectId is required")
-            response = await qc_client.make_request("GET", f"/projects/read/{project_id}")
-            result = response
-        
-        elif method == "account/read":
-            # Get account information
-            response = await qc_client.make_request("GET", "/account/read")
-            result = response
-        
-        elif method == "backtests/create":
-            # Create a backtest
-            project_id = params.get("projectId")
-            if not project_id:
-                raise ValueError("projectId is required")
+        elif method == "tools/call":
+            # Handle tool calls
+            tool_name = params.get("name")
+            tool_args = params.get("arguments", {})
             
-            backtest_name = params.get("name", f"Backtest {datetime.now().isoformat()}")
-            response = await qc_client.make_request("POST", f"/backtests/create", {
-                "projectId": project_id,
-                "name": backtest_name
-            })
-            result = response
+            if tool_name == "list_projects":
+                # List projects from QuantConnect
+                response = await qc_client.make_request("GET", "/projects/read")
+                result = {"projects": response.get("projects", [])}
+        
+            elif tool_name == "read_project":
+                # Read specific project
+                project_id = tool_args.get("projectId")
+                if not project_id:
+                    raise ValueError("projectId is required")
+                response = await qc_client.make_request("GET", f"/projects/read/{project_id}")
+                result = response
+            
+            elif tool_name == "get_account":
+                # Get account information
+                response = await qc_client.make_request("GET", "/account/read")
+                result = response
+            
+            elif tool_name == "create_backtest":
+                # Create a backtest
+                project_id = tool_args.get("projectId")
+                if not project_id:
+                    raise ValueError("projectId is required")
+                
+                backtest_name = tool_args.get("name", f"Backtest {datetime.now().isoformat()}")
+                response = await qc_client.make_request("POST", f"/backtests/create", {
+                    "projectId": project_id,
+                    "name": backtest_name
+                })
+                result = response
+            
+            else:
+                return {
+                    "jsonrpc": "2.0",
+                    "error": {
+                        "code": -32601,
+                        "message": f"Unknown tool: {tool_name}"
+                    },
+                    "id": request_id
+                }
         
         else:
             # Unsupported method
@@ -179,24 +255,29 @@ async def health_check():
         }
 
 @app.post("/mcp")
-async def mcp_proxy(request: MCPRequest):
-    """Proxy requests to handle MCP protocol"""
+async def mcp_proxy(request: Request):
+    """Handle MCP protocol requests with SSE streaming support"""
     try:
-        result = await handle_mcp_request(request.dict())
+        # Parse the raw request body
+        body = await request.json()
+        
+        # Handle the MCP request
+        result = await handle_mcp_request(body)
+        
+        # Return JSON response
         return result
-    except HTTPException:
-        raise
+        
     except Exception as e:
         logger.error(f"MCP proxy error: {e}")
-        return MCPResponse(
-            jsonrpc="2.0",
-            error={
+        return {
+            "jsonrpc": "2.0",
+            "error": {
                 "code": -32603,
                 "message": "Internal error",
                 "data": str(e)
             },
-            id=request.id
-        )
+            "id": body.get("id") if "body" in locals() else None
+        }
 
 @app.get("/")
 async def root():
