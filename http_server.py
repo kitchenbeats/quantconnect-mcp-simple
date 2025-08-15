@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-QuantConnect MCP Server with SSE Transport
-Configured for remote access via SSE
+QuantConnect MCP Server with HTTP Transport
+Using FastMCP 2.11.0+ with modern HTTP transport
 """
 
 import os
 import sys
-from mcp.server.fastmcp import FastMCP
+from fastmcp import FastMCP
 
 # Set the path to ensure we can import properly
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
@@ -55,8 +55,6 @@ for f in registration_functions:
     f(mcp)
 
 if __name__ == "__main__":
-    # Run with SSE transport
-    # The server will be available at:
-    # - /sse for SSE endpoint
-    # - /messages for message posting
-    mcp.run(transport="sse")
+    # Run with HTTP transport (recommended for production)
+    # The server will be available at /mcp endpoint
+    mcp.run(transport="http")
