@@ -1,0 +1,25 @@
+name: quantconnect-mcp-simple
+region: nyc
+services:
+- name: mcp-server
+  dockerfile_path: Dockerfile
+  source_dir: .
+  github:
+    repo: i-dream-of-ai/quantconnect-mcp-simple
+    branch: main
+    deploy_on_push: true
+  instance_count: 1
+  instance_size_slug: basic-xxs
+  http_port: 8080
+  health_check:
+    http_path: /health
+  envs:
+  - key: QUANTCONNECT_USER_ID
+    value: "406922"
+    scope: RUN_TIME
+  - key: QUANTCONNECT_TOKEN
+    value: "428ff4953fc81908d3816549d6d65c8910032b111159b7cdb5b03c829713724d"
+    scope: RUN_TIME
+  - key: QUANTCONNECT_ORGANIZATION_ID
+    value: "c6880779be8442f9147fd531ddc7bc75"
+    scope: RUN_TIME

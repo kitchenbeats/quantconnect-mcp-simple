@@ -19,5 +19,8 @@ RUN uv sync --frozen
 # Copy source code
 COPY src/ src/
 
-# Run the server
-CMD ["uv", "run", "src/main.py"]
+# Install FastAPI and SSE support
+RUN pip install fastapi uvicorn sse-starlette
+
+# Run the HTTP server
+CMD ["python", "src/http_server.py"]
