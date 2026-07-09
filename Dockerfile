@@ -19,5 +19,9 @@ RUN uv sync --frozen
 # Copy source code
 COPY src/ src/
 
+# Set environment for HTTP transport
+ENV MCP_TRANSPORT=streamable-http
+ENV PORT=8080
+
 # Run the server
 CMD ["uv", "run", "src/main.py"]
