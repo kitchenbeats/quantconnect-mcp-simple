@@ -45,12 +45,15 @@ fastapi_app.mount("/mcp", app)
 
 @fastapi_app.get("/health")
 async def health_check():
-    """Health check endpoint to verify credential loading"""
+    """Health check endpoint to verify credential loading and QuantConnect API"""
+    import sys
+    sys.path.append('/app/src')
+    
     user_id = os.getenv("QUANTCONNECT_USER_ID", "")
     api_token = os.getenv("QUANTCONNECT_API_TOKEN", "")
     org_id = os.getenv("QUANTCONNECT_ORGANIZATION_ID", "")
     
-    return {
+    result = {
         "status": "ok",
         "credentials": {
             "user_id": "SET" if user_id else "MISSING",
@@ -60,6 +63,31 @@ async def health_check():
         "user_id_preview": user_id[:6] + "..." if user_id else None,
         "api_token_preview": api_token[:8] + "..." if api_token else None
     }
+    
+    # Test actual QuantConnect API if credentials are present
+    if user_id and api_token:
+        try:
+            from api_connection import post
+            # Try to read account info
+            account_response = await post('/account/read')
+            result["quantconnect_api"] = {
+                "status": "SUCCESS",
+                "account_found": True,
+                "organization": account_response.get("organization", {}).get("id", "unknown") if account_response else "no_data"
+            }
+        except Exception as e:
+            result["quantconnect_api"] = {
+                "status": "FAILED", 
+                "error": str(e),
+                "error_type": type(e).__name__
+            }
+    else:
+        result["quantconnect_api"] = {
+            "status": "SKIPPED",
+            "reason": "Missing credentials"
+        }
+    
+    return result
 
 # Override app export
 app = fastapi_app

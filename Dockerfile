@@ -1,27 +1,19 @@
-# Use a slim Python base image
-FROM python:3.11-slim
+FROM node:18-alpine
 
-# Set working directory
+# Install Docker CLI for running MCP container
+RUN apk add --no-cache docker-cli
+
 WORKDIR /app
 
-# Install uv
-RUN pip install uv
+# Copy package files
+COPY package*.json ./
+RUN npm ci --only=production
 
-# Copy dependency files
-COPY pyproject.toml .
+# Copy application files
+COPY server.js ./
 
-# Generate uv.lock during the build
-RUN uv lock
+# Expose port
+EXPOSE 8080
 
-# Install dependencies with uv
-RUN uv sync --frozen
-
-# Copy source code
-COPY src/ src/
-COPY proxy_server.py .
-
-# Install FastMCP and dependencies
-RUN uv pip install fastmcp starlette uvicorn
-
-# Run the proxy server that bridges stdio to HTTP
-CMD ["uv", "run", "python", "proxy_server.py"]
+# Start the server
+CMD ["node", "server.js"]
